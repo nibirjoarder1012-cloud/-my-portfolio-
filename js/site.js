@@ -166,7 +166,7 @@
 
     $("#h1").innerHTML = `<span class="rise" style="--d:.15s">${esc(H.line1)}</span><span class="l2 rise" style="--d:.4s">${esc(H.line2)}</span>`;
     $("#sub").textContent = H.sub;
-    $("#sub").classList.add("rise"); $("#sub").style.setProperty("--d", ".7s");
+    $("#sub").classList.add("rise"); $("#sub").style.setProperty("--d", ".85s");
     $("#labels").innerHTML = H.labels.slice(0, POS.length).map((t, i) => `<span class="lbl f${POS[i][1] ? " x" : ""}" style="${POS[i][0]}">${esc(t)}</span>`).join("");
     $("#sign").textContent = H.signature;
     $("#hi").hidden = !H.hi;
