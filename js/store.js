@@ -55,6 +55,20 @@
       try { write(CACHE, data); } catch (e) {}
       return data;
     },
+    async subscribePublic(onData, onError) {
+      if (!live) {
+        onData(publicCopy(full(read(KEY))));
+        const update = e => { if (e.key === KEY) onData(publicCopy(full(read(KEY)))); };
+        addEventListener("storage", update);
+        return () => removeEventListener("storage", update);
+      }
+      const { F, db } = await fb();
+      return F.onSnapshot(F.doc(db, "site", "public"), snap => {
+        const data = publicCopy(full(snap.exists() ? snap.data() : null));
+        try { write(CACHE, data); } catch (e) {}
+        onData(data);
+      }, onError);
+    },
     cached() { const c = live ? read(CACHE) : null; return c && full(c); },
 
     /* admin er jonno */

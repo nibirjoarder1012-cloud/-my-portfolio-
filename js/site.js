@@ -60,8 +60,11 @@
       track.scrollLeft = 0;
       update();
     });
-    track.addEventListener("scroll", update, { passive: true });
-    addEventListener("resize", update);
+    let tick = 0;
+    track.addEventListener("scroll", () => {
+      if (!tick) tick = requestAnimationFrame(() => { tick = 0; update(); });
+    }, { passive: true, signal: renderController.signal });
+    addEventListener("resize", update, { signal: renderController.signal });
     update();
   }
 
@@ -84,9 +87,12 @@
       show(p, n);
       const done = n >= p.dataset.t.length;
       if (done) { i++; n = 0; }
-      if (i < lines.length) setTimeout(step, done ? 420 : 55);
+      if (i < lines.length) terminalTimer = setTimeout(step, done ? 420 : 55);
     };
-    new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); setTimeout(step, 400); } }, { threshold: .5 }).observe(term);
+    terminalObserver = new IntersectionObserver((es, o) => {
+      if (es[0].isIntersecting) { o.disconnect(); terminalObserver = null; terminalTimer = setTimeout(step, 400); }
+    }, { threshold: .5 });
+    terminalObserver.observe(term);
   }
 
   /* About: scroll er sathe word kalo hoy */
@@ -94,14 +100,17 @@
     const words = document.querySelectorAll(".lead .sw");
     if (!words.length) return;
     const lead = words[0].parentElement;
+    let tick = 0;
     const paint = () => {
       const r = lead.getBoundingClientRect();
       const p = matchMedia("(prefers-reduced-motion:reduce)").matches ? 1 : (innerHeight * .85 - r.top) / (r.height + innerHeight * .3);
       const n = Math.round(p * words.length);
       words.forEach((w, i) => w.classList.toggle("lit", i < n));
     };
-    addEventListener("scroll", paint, { passive: true });
-    addEventListener("resize", paint);
+    addEventListener("scroll", () => {
+      if (!tick) tick = requestAnimationFrame(() => { tick = 0; paint(); });
+    }, { passive: true, signal: renderController.signal });
+    addEventListener("resize", paint, { signal: renderController.signal });
     paint();
   }
 
@@ -117,12 +126,12 @@
     const set = open => { box.classList.toggle("open", open); btn.setAttribute("aria-expanded", open); };
     btn.onclick = () => set(!box.classList.contains("open"));
     $("#fabList").onclick = () => set(false);
-    document.addEventListener("click", e => { if (!box.contains(e.target)) set(false); });
-    document.addEventListener("keydown", e => { if (e.key === "Escape") set(false); });
+    document.addEventListener("click", e => { if (!box.contains(e.target)) set(false); }, { signal: renderController.signal });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") set(false); }, { signal: renderController.signal });
     const up = $("#totop");
     up.onclick = () => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
     const toggle = () => up.classList.toggle("show", $("#top").getBoundingClientRect().bottom < 0);
-    addEventListener("scroll", toggle, { passive: true });
+    addEventListener("scroll", toggle, { passive: true, signal: renderController.signal });
     toggle();
   }
 
@@ -135,8 +144,15 @@
   ];
 
   const ORDER = ["process", "work", "skills", "lab", "growth", "contact"];
+  let renderController, revealObserver, mediaObserver, terminalObserver, terminalTimer, lastHeroJSON;
 
   function render(C) {
+    if (renderController) renderController.abort();
+    if (revealObserver) revealObserver.disconnect();
+    if (mediaObserver) mediaObserver.disconnect();
+    if (terminalObserver) terminalObserver.disconnect();
+    clearTimeout(terminalTimer);
+    renderController = new AbortController();
     const S = C.sections, H = C.hero, K = C.contact, F = C.footer;
     document.title = C.site.title;
     $('meta[name="description"]').content = C.site.description;
@@ -155,7 +171,11 @@
     $("#sign").textContent = H.signature;
     $("#hi").hidden = !H.hi;
     $("#hi").innerHTML = `${esc(H.hi)}<i aria-hidden="true">👋</i>`;
-    Hero.render(H);
+    const heroJSON = JSON.stringify(H);
+    if (heroJSON !== lastHeroJSON) {
+      lastHeroJSON = heroJSON;
+      Hero.render(H);
+    }
     const N = C.now, nb = $("#now");
     nb.hidden = !(N.show && N.title);
     nb.innerHTML = `<span class="dot" aria-hidden="true"></span><span class="nowtext"><small>${esc(N.label)}</small><b>${esc(N.title)}</b> ${esc(N.text)}</span><span class="go" aria-hidden="true">↗</span>`;
@@ -181,7 +201,16 @@
       <div><h4>Connect</h4><ul><li><a href="mailto:${esc(K.email)}">${esc(K.email)}</a></li>${social.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a></li>`).join("")}</ul></div>
       </div><div class="fbar"><span>${esc(F.copyright.replace("{year}", new Date().getFullYear()))}</span><a class="pill btn" href="#top">Back to top ↑</a></div></div>`;
 
-    document.querySelectorAll("img[data-src]").forEach(img => Store.image(img.dataset.src).then(s => { if (s) img.src = safeImg(s); }).catch(() => {}));
+    const images = new IntersectionObserver((entries, observer) => entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const img = entry.target;
+      observer.unobserve(img);
+      Store.image(img.dataset.src)
+        .then(s => { if (s && img.isConnected) img.src = safeImg(s); })
+        .catch(e => console.warn("Project image load failed:", e));
+    }), { rootMargin: "250px 0px" });
+    mediaObserver = images;
+    document.querySelectorAll("img[data-src]").forEach(img => images.observe(img));
     wire(C);
     document.querySelectorAll(".showcase").forEach(wireShowcase);
     fab(K);
@@ -212,8 +241,9 @@
     };
 
     /* scroll storytelling */
-    const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); } }), { threshold: .15, rootMargin: "0px 0px -8% 0px" });
-    document.querySelectorAll(".rv,.sp,.ti").forEach(n => io.observe(n));
+    const observer = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add("in"); observer.unobserve(x.target); } }), { threshold: .15, rootMargin: "0px 0px -8% 0px" });
+    revealObserver = observer;
+    document.querySelectorAll(".rv,.sp,.ti").forEach(n => observer.observe(n));
     const dock = $("#dock"), clone = $("#nav").cloneNode(true);
     clone.removeAttribute("id"); dock.replaceChildren(clone);
     const links = dock.querySelectorAll("a"), moving = !matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -233,23 +263,23 @@
       if (tl) { const t = tl.getBoundingClientRect(); tl.style.setProperty("--p", Math.max(0, Math.min(1, (vh * .6 - t.top) / t.height))); }
       if (moving) document.querySelectorAll(".art").forEach(a => { const r = a.getBoundingClientRect(); a.style.transform = `translateY(${((r.top + r.height / 2 - vh / 2) * -.06).toFixed(1)}px)`; });
     };
-    addEventListener("scroll", () => { if (!tick) tick = requestAnimationFrame(upd); }, { passive: true });
-    addEventListener("resize", upd);
+    addEventListener("scroll", () => { if (!tick) tick = requestAnimationFrame(upd); }, { passive: true, signal: renderController.signal });
+    addEventListener("resize", upd, { signal: renderController.signal });
     upd();
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }
 
   (async () => {
-    /* cache thakle sathe sathe dekhao (porer visit e latest ashe), na thakle fetch er jonno wait */
+    let lastRendered = "";
+    const update = data => {
+      const signature = JSON.stringify(data);
+      if (signature === lastRendered) return;
+      lastRendered = signature;
+      render(data);
+    };
     const cached = Store.cached();
-    if (cached) { render(cached); Store.loadPublic().catch(() => {}); return; }
-    let data;
-    try {
-      data = await Promise.race([Store.loadPublic(), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 6000))]);
-    } catch (e) {
-      console.warn("Content load failed, showing defaults:", e);
-      data = Store.publicCopy(Store.full());
-    }
-    render(data);
+    update(cached || Store.publicCopy(Store.full()));
+    Store.subscribePublic(update, e => console.warn("Live content update failed:", e))
+      .catch(e => console.warn("Content subscription failed:", e));
   })();
 })();

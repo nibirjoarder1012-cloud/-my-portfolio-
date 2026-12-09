@@ -44,4 +44,4 @@ NOTE
   - Image upload auto compress hoy ar Firestore e thake (Firebase Storage lage na).
   - Contact form: live mode e message Admin > Messages e ashe; demo mode e visitor er
     email app khule. Spam beshi hole Firebase App Check chalu korun.
-  - Returning visitor prothome cached content dekhe; notun change porer reload e ashe.
+  - Returning visitor prothome cached content dekhe; Firebase live thakle notun change auto update hoy.

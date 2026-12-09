@@ -124,8 +124,25 @@
   }
 
   /* ---------- scroll ---------- */
-  let ready = false;
+  let ready = false, renderToken = 0;
   const hero = () => $("#top");
+  function setLayerImage(base, src) {
+    let img = base.parentElement.querySelector(".custom-image");
+    if (!src) {
+      if (img) img.remove();
+      base.hidden = false;
+      return;
+    }
+    if (!img) {
+      img = new Image();
+      img.className = "custom-image";
+      img.alt = "";
+      base.after(img);
+    }
+    base.hidden = true;
+    if (img.getAttribute("src") !== src) img.src = src;
+  }
+
   function update() {
     const h = hero(), fig = $("#figure");
     const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -152,9 +169,11 @@
 
   window.Hero = {
     async render(hero) {
+      const token = ++renderToken;
       const out = $("#face");
       beanie($("#beanie"), hero.tag);
       stipple(placeholder(), out);
+      $("#ph-tag").hidden = false;
 
       /* position admin theke thik kora jay */
       const place = (el, y, size, base) => { el.style.top = (base.top + y / 8) + "%"; el.style.width = base.w * size / 100 + "%"; };
@@ -171,18 +190,18 @@
       }
       update();
 
-      for (const [key, id] of [["beanieImg", "#beanie"], ["glassesImg", "#glasses"]]) {
-        const src = await Store.image(hero[key]).catch(() => "");
-        if (!src) continue;
-        const img = new Image();
-        img.alt = ""; img.src = src; img.id = id.slice(1);
-        $(id).replaceWith(img);
-      }
-      const src = await Store.image(hero.photo).catch(() => "");
-      if (!src) return;
+      const load = ref => Store.image(ref).catch(e => { console.warn("Hero image load failed:", e); return ""; });
+      const [beanieSrc, glassesSrc, photoSrc] = await Promise.all([
+        load(hero.beanieImg), load(hero.glassesImg), load(hero.photo)
+      ]);
+      if (token !== renderToken) return;
+      setLayerImage($("#beanie"), beanieSrc);
+      setLayerImage($("#glasses"), glassesSrc);
+      if (!photoSrc) return;
       const img = new Image();
-      if (!src.startsWith("data:")) img.crossOrigin = "anonymous";
+      if (!photoSrc.startsWith("data:")) img.crossOrigin = "anonymous";
       img.onload = () => {
+        if (token !== renderToken) return;
         const c = canvas(), x = c.getContext("2d");
         const s = Math.min(W / img.width, H / img.height) * hero.photoSize / 100;
         x.drawImage(img, (W - img.width * s) / 2, H - img.height * s + hero.photoY, img.width * s, img.height * s);
@@ -192,7 +211,8 @@
           $("#ph-tag").hidden = true;
         } catch (e) { console.warn("Photo effect failed (upload the photo from admin):", e); }
       };
-      img.src = src;
+      img.onerror = () => console.warn("Hero photo could not be loaded.");
+      img.src = photoSrc;
     }
   };
 })();
