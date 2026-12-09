@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nibir Joarder · Portfolio</title>
 <meta name="description" content="Portfolio of Nibir Joarder">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Caveat:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -19,7 +23,7 @@
     <span id="logoText"></span>
   </a>
   <nav class="pill nav" aria-label="Main" id="nav"></nav>
-  <div class="pill mail" aria-label="Email address"><span id="email"></span><button class="copy" id="copy" type="button" aria-label="Copy email address">Copy<span class="long"> email</span></button></div>
+  <div class="pill mail"><span id="email"></span><button class="copy" id="copy" type="button">Copy<span class="long"> email</span></button></div>
 </header>
 
 <main class="hero" id="top">
@@ -42,7 +46,7 @@
           </svg>
         </div></div>
         <div class="layer beanie" id="beanieL"><div class="drop" style="--d:2s"><canvas id="beanie" aria-hidden="true"></canvas></div></div>
-        <span class="ph fx" id="ph-tag" hidden>your photo goes here</span>
+        <span class="ph fx" id="ph-tag">your photo goes here</span>
       </div>
       <div class="fx"><div class="pill hi pop" id="hi"></div></div>
       <div class="fx"><p class="sign" id="sign"></p></div>
@@ -67,7 +71,7 @@
 <script src="js/content.js"></script>
 <script src="js/store.js"></script>
 <script src="js/hero.js"></script>
-<script src="js/site.js?v=2"></script>
+<script src="js/site.js"></script>
 <script src="js/mobile.js"></script>
 </body>
 </html>

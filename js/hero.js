@@ -117,56 +117,53 @@
 
 
   /* ---------- floating words: chobir pichon theke beriye ashe ---------- */
-  const GLYPHS = ["{ }", "</>", "0x7F", "~/", "sudo", "200 OK", "=>", "SELECT *", "p < 0.05", "24/32", "+12%", "avg()", "nmap -sV", "npm run ship", "auth()", "cohort", "retention", "git commit"];
+  const GLYPHS = ["XSS", "SQLi", "CTF", "curl -I", "chmod +x", "ssh root@", "TCP/IP", "React", "Node.js", "REST", "JWT", "{ }", "</>", "0x7F", "~/", "sudo", "200 OK", "=>", "SELECT *", "p < 0.05", "24/32", "+12%", "avg()", "nmap -sV", "npm run ship", "auth()", "cohort", "retention", "git commit"];
   let wTimer = 0, wList = [];
   function words(list) {
     const box = $("#labels"), still = matchMedia("(prefers-reduced-motion:reduce)").matches;
     clearInterval(wTimer); box.textContent = "";
     wList = (list || []).filter(Boolean).concat(GLYPHS);
     if (!wList.length) return;
-    let n = 0;
+    let n = Math.floor(Math.random() * wList.length);
     const spawn = () => {
       if (document.hidden || box.style.visibility === "hidden" || box.children.length > 22) return;
       const f = $("#figure").getBoundingClientRect(), b = box.getBoundingClientRect();
       if (!f.width) return;
-      const text = wList[n++ % wList.length], side = n % 2 ? 1 : -1;
-      const size = 12 + Math.random() * 11, far = Math.random();
-      const reach = Math.min(innerWidth * .46, 620) * (.55 + far * .5) + f.width * .25;
-      const ang = (Math.random() * 56 - 24) * Math.PI / 180;
-      const dx = Math.cos(ang) * reach * side, dy = Math.sin(ang) * reach * .55 - 30 - Math.random() * 60;
-      const ambient = Math.random() < .5;
+      const text = wList[n++ % wList.length], side = Math.random() < .5 ? 1 : -1;
       const el = document.createElement("span");
       el.className = "lbl"; el.textContent = text;
-      if (ambient) {
-        const left = side > 0, bw = b.width, bh = b.height;
-        const x = bw * (left ? .03 + Math.random() * .27 : .70 + Math.random() * .27), y = bh * (.3 + Math.random() * .64);
-        el.style.left = x + "px"; el.style.top = y + "px"; el.style.fontSize = (11 + Math.random() * 7) + "px";
-        box.appendChild(el);
-        const o = .4 + Math.random() * .4, mx = (Math.random() - .5) * 50, my = -10 - Math.random() * 40;
-        const a = el.animate([
-          { transform: "translate(-50%,-50%) scale(.8)", opacity: 0, filter: "blur(7px)" },
-          { transform: `translate(-50%,-50%) translate(${mx * .4}px,${my * .4}px) scale(1)`, opacity: o, filter: "blur(0px)", offset: .3 },
-          { transform: `translate(-50%,-50%) translate(${mx * .8}px,${my * .8}px) scale(1)`, opacity: o * .85, filter: "blur(.3px)", offset: .72 },
-          { transform: `translate(-50%,-50%) translate(${mx}px,${my}px) scale(1.04)`, opacity: 0, filter: "blur(6px)" }
-        ], { duration: 4200 + Math.random() * 3000, easing: "ease-in-out", fill: "forwards" });
-        a.onfinish = () => el.remove();
-        return;
-      }
-      el.style.left = (f.left - b.left + f.width / 2) + "px";
-      el.style.top = (f.top - b.top + f.height * .36) + "px";
+      const far = Math.random(), size = 11 + far * 12;
       el.style.fontSize = size + "px";
+      if (far < .35) el.style.filter = "blur(1.4px)";
+      const o = .45 + far * .45, dur = 7000 + Math.random() * 5000;
+      const T = (x, y, sc) => `translate(-50%,-50%) translate3d(${x}px,${y}px,0) scale(${sc})`;
+      let from, to, mid;
+      if (Math.random() < .42) {
+        /* matha-r pichon theke beriye ashe */
+        const reach = Math.min(innerWidth * .44, 640) * (.55 + far * .5) + f.width * .25;
+        const ang = (Math.random() * 56 - 24) * Math.PI / 180;
+        const dx = Math.cos(ang) * reach * side, dy = Math.sin(ang) * reach * .5 - 30 - Math.random() * 60;
+        el.style.left = (f.left - b.left + f.width / 2) + "px";
+        el.style.top = (f.top - b.top + f.height * .36) + "px";
+        from = T(0, 0, .5); mid = T(dx * .5, dy * .5, 1); to = T(dx, dy, 1.08);
+      } else {
+        /* duii pashe bhese ashe */
+        const x = b.width * (side > 0 ? .03 + Math.random() * .3 : .67 + Math.random() * .3), y = b.height * (.28 + Math.random() * .66);
+        const mx = (Math.random() - .5) * 70, my = -20 - Math.random() * 50;
+        el.style.left = x + "px"; el.style.top = y + "px";
+        from = T(0, 0, .9); mid = T(mx * .5, my * .5, 1); to = T(mx, my, 1);
+      }
       box.appendChild(el);
-      const o = .55 + Math.random() * .4, dur = 5200 + Math.random() * 3200, sc = .5 + far * .9;
       const a = el.animate([
-        { transform: "translate(-50%,-50%) translate(0,0) scale(.4)", opacity: 0, filter: "blur(8px)" },
-        { transform: `translate(-50%,-50%) translate(${dx * .35}px,${dy * .35}px) scale(${sc})`, opacity: o, filter: "blur(0px)", offset: .3 },
-        { transform: `translate(-50%,-50%) translate(${dx * .75}px,${dy * .75}px) scale(${sc * 1.05})`, opacity: o * .8, filter: "blur(.4px)", offset: .7 },
-        { transform: `translate(-50%,-50%) translate(${dx}px,${dy}px) scale(${sc * 1.15})`, opacity: 0, filter: "blur(5px)" }
-      ], { duration: dur, easing: "cubic-bezier(.3,.6,.3,1)", fill: "forwards" });
+        { transform: from, opacity: 0 },
+        { transform: mid, opacity: o, offset: .35 },
+        { transform: mid, opacity: o, offset: .65 },
+        { transform: to, opacity: 0 }
+      ], { duration: dur, easing: "linear", fill: "forwards" });
       a.onfinish = () => el.remove();
     };
-    if (still) { for (let i = 0; i < 8; i++) spawn(); box.querySelectorAll(".lbl").forEach(e => e.getAnimations().forEach(a => { a.pause(); a.currentTime = a.effect.getTiming().duration * .55; })); return; }
-    setTimeout(() => { for (let i = 0; i < 6; i++) setTimeout(spawn, i * 260); wTimer = setInterval(spawn, 380); }, 1200);
+    if (still) { for (let i = 0; i < 12; i++) spawn(); box.querySelectorAll(".lbl").forEach(e => e.getAnimations().forEach(a => { a.pause(); a.currentTime = a.effect.getTiming().duration * .5; })); return; }
+    setTimeout(() => { for (let i = 0; i < 14; i++) setTimeout(spawn, i * 140); wTimer = setInterval(spawn, 320); }, 900);
   }
 
   /* ---------- scroll ---------- */
@@ -217,7 +214,10 @@
     words,
     async render(hero) {
       const out = $("#face");
+      /* bhari canvas kaj first paint er pore, jate page atke na jay */
+      await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));
       beanie($("#beanie"), hero.tag);
+      await new Promise(r => setTimeout(r, 0));
       stipple(placeholder(), out);
 
       /* position admin theke thik kora jay */
