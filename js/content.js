@@ -6,7 +6,7 @@ window.DEFAULT_CONTENT = {
     "logo": "NIBIR"
   },
   "contact": {
-    "email": "",
+    "email": "nibirjoarder1012@gmail.com",
     "github": "",
     "linkedin": "",
     "facebook": "",

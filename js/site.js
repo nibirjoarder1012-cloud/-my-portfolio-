@@ -157,7 +157,7 @@
   function render(C) {
     const S = C.sections, H = C.hero, F = C.footer;
     const email = String(C.contact.email || "").trim();
-    const K = { ...C.contact, email: /@example\.(?:com|net|org)$/i.test(email) ? "" : email };
+    const K = { ...C.contact, email: !email || /@example\.(?:com|net|org)$/i.test(email) ? "nibirjoarder1012@gmail.com" : email };
     document.title = C.site.title;
     $('meta[name="description"]').content = C.site.description;
     $("#logoText").textContent = C.site.logo;
