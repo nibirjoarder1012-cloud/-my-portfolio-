@@ -35,13 +35,13 @@ Files
   pore live admin e Backup > restore > Save.
 
 3) LIVE KORAR AGE
-  - Admin > General e asol email din (ekhon nibir@example.com placeholder).
+  - Admin > General e public email din; khali rakhle email link dekhabe na.
   - GitHub, LinkedIn, Resume link din. Khali thakle button gulo faded thake.
   - Admin > Hero te apnar photo upload din (samne takano, background chara PNG).
     Tarpor slider diye photo, beanie ar chosma mukher sathe milie nin.
 
 NOTE
   - Image upload auto compress hoy ar Firestore e thake (Firebase Storage lage na).
-  - Contact form: live mode e message Admin > Messages e ashe; demo mode e visitor er
-    email app khule. Spam beshi hole Firebase App Check chalu korun.
+  - Contact form: live mode e message Admin > Messages e ashe; demo mode e public email
+    set thakle visitor er email app khule. Spam beshi hole Firebase App Check chalu korun.
   - Returning visitor prothome cached content dekhe; Firebase live thakle notun change auto update hoy.

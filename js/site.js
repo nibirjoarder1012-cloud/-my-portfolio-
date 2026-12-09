@@ -19,8 +19,26 @@
   const list = t => String(t || "").split(/[,·]/).map(s => s.trim()).filter(Boolean);
   const tagsOf = p => list(p.tags).length ? list(p.tags) : list(p.category);
   const host = u => u.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  const previewUrl = value => {
+    const url = safeUrl(value);
+    if (!/^https?:\/\//i.test(url)) return "";
+    try {
+      const parsed = new URL(url);
+      if (parsed.origin === location.origin || parsed.username || parsed.password) return "";
+      return parsed.href;
+    } catch (error) {
+      console.warn("Skipping invalid project preview URL:", error);
+      return "";
+    }
+  };
 
-  const proj = (p, i) => `<article class="proj${i % 2 ? " rev" : ""}" data-tags="${esc(JSON.stringify(tagsOf(p)))}"><div class="shotw rv"><div class="bar"><u></u><u></u><u></u><span>${p.url ? esc(host(p.url)) : "cover image"}</span></div><div class="mock${p.featured ? " bl" : ""}${p.image ? " has" : ""}">${p.image ? `<img data-src="${esc(p.image)}" alt="${esc(p.name)}">` : `<div class="art"><s></s><s></s><s></s></div>`}</div>${safeUrl(p.url) ? `<a class="visit" href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">Visit site ↗</a>` : ""}</div><div class="info rv" style="--d:.15s"><div class="meta"><span>${String(i + 1).padStart(2, "0")} · ${esc(p.category)}</span><span>${p.url ? esc(host(p.url)) : ""}</span></div><span class="tag">${esc(p.category)}</span><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>${list(p.tags).length ? `<div class="techs">${list(p.tags).map(t => `<span>${esc(t)}</span>`).join("")}</div>` : ""}<div class="btns">${lnk(p.url, "Visit site", "b")}${p.github ? lnk(p.github, "GitHub") : ""}${lnk(p.caseStudy, "Case study")}</div></div></article>`;
+  const proj = (p, i) => {
+    const preview = !p.image && previewUrl(p.url);
+    const visual = p.image ? `<img data-src="${esc(p.image)}" alt="${esc(p.name)}">`
+      : preview ? `<iframe src="${esc(preview)}" title="${esc(p.name)} website preview" loading="lazy" sandbox="allow-scripts" referrerpolicy="no-referrer" tabindex="-1" aria-hidden="true"></iframe>`
+        : `<div class="art"><s></s><s></s><s></s></div>`;
+    return `<article class="proj${i % 2 ? " rev" : ""}" data-tags="${esc(JSON.stringify(tagsOf(p)))}"><div class="shotw rv"><div class="bar"><u></u><u></u><u></u><span>${p.url ? esc(host(p.url)) : "cover image"}</span></div><div class="mock${p.featured ? " bl" : ""}${p.image ? " has" : preview ? " preview" : ""}">${visual}</div>${safeUrl(p.url) ? `<a class="visit" href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">Visit site ↗</a>` : ""}</div><div class="info rv" style="--d:.15s"><div class="meta"><span>${String(i + 1).padStart(2, "0")} · ${esc(p.category)}</span><span>${p.url ? esc(host(p.url)) : ""}</span></div><span class="tag">${esc(p.category)}</span><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>${list(p.tags).length ? `<div class="techs">${list(p.tags).map(t => `<span>${esc(t)}</span>`).join("")}</div>` : ""}<div class="btns">${lnk(p.url, "Visit site", "b")}${p.github ? lnk(p.github, "GitHub") : ""}${lnk(p.caseStudy, "Case study")}</div></div></article>`;
+  };
 
   /* phone e swipe card + filter; desktop e ager layout */
   const showcase = items => {
@@ -137,7 +155,9 @@
   const ORDER = ["process", "work", "skills", "lab", "growth", "contact"];
 
   function render(C) {
-    const S = C.sections, H = C.hero, K = C.contact, F = C.footer;
+    const S = C.sections, H = C.hero, F = C.footer;
+    const email = String(C.contact.email || "").trim();
+    const K = { ...C.contact, email: /@example\.(?:com|net|org)$/i.test(email) ? "" : email };
     document.title = C.site.title;
     $('meta[name="description"]').content = C.site.description;
     $("#logoText").textContent = C.site.logo;
@@ -147,6 +167,7 @@
     const navLinks = ["process", "work", "skills", "lab", "growth", "contact"].filter(id => S[id].show);
     $("#nav").innerHTML = navLinks.map(id => `<a href="#${id}">${esc(S[id].nav)}</a>`).join("");
     $("#email").textContent = K.email;
+    $(".top .mail").hidden = !K.email;
 
     $("#h1").innerHTML = `<span class="rise" style="--d:.15s">${esc(H.line1)}</span><span class="l2 rise" style="--d:.4s">${esc(H.line2)}</span>`;
     $("#sub").textContent = H.sub;
@@ -167,8 +188,8 @@
       skills: () => C.skills.map(c => `<div class="cat rv"><h3>${esc(c.name)}</h3><div class="chips">${(c.items || []).map((s, i) => `<span class="pill chip" style="--i:${i}"><b>${esc(s.icon)}</b>${esc(s.name)}${s.learning ? "<em>learning</em>" : ""}</span>`).join("")}</div></div>`).join(""),
       work: () => showcase(C.web) + (C.apps.length ? `<h2 class="sp" style="margin-top:clamp(40px,6vw,90px)">${words(C.appsHeading)}</h2>` + showcase(C.apps) : ""),
       lab: () => `<div class="lab"><div>${C.lab.map(l => `<div class="row rv"><b>${esc(l.title)}</b><span class="st">${esc(l.status)}</span><p>${esc([l.category, l.desc].filter(Boolean).join(" · "))}</p></div>`).join("")}</div><div class="side">${terminal(C.terminal)}<svg class="rv" viewBox="0 0 260 300" fill="none" stroke="#3155ff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path class="dr" d="M30 40L130 90L220 50L190 170L90 200L130 90M90 200L50 270M190 170L230 260"/><g fill="#fff"><circle cx="30" cy="40" r="8"/><circle cx="130" cy="90" r="8"/><circle cx="220" cy="50" r="8"/><circle cx="190" cy="170" r="8"/><circle cx="90" cy="200" r="8"/><circle cx="50" cy="270" r="8"/><circle cx="230" cy="260" r="8"/></g></svg></div></div>`,
-      growth: () => `<div class="tl" id="tl"><div class="fill"></div>${C.timeline.map(t => `<div class="ti"><b>${esc(t.title)}</b><span class="st">${esc(t.status)}</span><p>${esc(t.desc)}</p></div>`).join("")}</div>`,
-      contact: () => `<div class="cta"><div class="rv"><a class="pill mail" href="mailto:${esc(K.email)}" style="display:inline-flex;transform:rotate(-1deg);padding:14px 24px;max-width:100%;overflow-wrap:anywhere">${esc(K.email)}</a><div class="links">${lnk(K.github, "GitHub")}${lnk(K.linkedin, "LinkedIn")}${K.facebook ? lnk(K.facebook, "Facebook") : ""}${lnk(K.resume, "Resume", "b")}</div></div><form class="rv" id="cf" style="--d:.15s"><input name="name" placeholder="Your name" maxlength="100" required><input name="email" type="email" placeholder="Your email" maxlength="200" required><textarea name="message" rows="5" placeholder="What are we building?" maxlength="3000" required></textarea><button class="pill btn b" style="cursor:pointer;border-radius:999px">Send message</button><p class="fnote" id="fnote" role="status"></p></form></div>`
+      growth: () => `<div class="tl" id="tl"><div class="fill"></div>${C.timeline.map((t, i) => `<div class="ti" style="--i:${i}"><b>${esc(t.title)}</b><span class="st">${esc(t.status)}</span><p>${esc(t.desc)}</p></div>`).join("")}</div>`,
+      contact: () => `<div class="cta"><div class="rv">${K.email ? `<a class="pill mail" href="mailto:${esc(K.email)}" style="display:inline-flex;transform:rotate(-1deg);padding:14px 24px;max-width:100%;overflow-wrap:anywhere">${esc(K.email)}</a>` : "<p>Use the form to get in touch.</p>"}<div class="links">${lnk(K.github, "GitHub")}${lnk(K.linkedin, "LinkedIn")}${K.facebook ? lnk(K.facebook, "Facebook") : ""}${lnk(K.resume, "Resume", "b")}</div></div><form class="rv" id="cf" style="--d:.15s"><input name="name" placeholder="Your name" maxlength="100" required><input name="email" type="email" placeholder="Your email" maxlength="200" required><textarea name="message" rows="5" placeholder="What would you like to discuss?" maxlength="3000" required></textarea><button class="pill btn b" style="cursor:pointer;border-radius:999px">Send message</button><p class="fnote" id="fnote" role="status"></p></form></div>`
     };
     $("#app").innerHTML = ORDER.filter(id => S[id].show).map(id => sec(id, S[id].heading, body[id]())).join("");
 
@@ -178,11 +199,11 @@
     $("#footer").innerHTML = `<div class="fbox rv"><div class="fgrid">
       <div><span class="fbrand">${esc(F.name)}</span><p class="ftag">${esc(F.tagline)}</p>${F.sign ? `<p class="fsign">${esc(F.sign)}</p>` : ""}</div>
       <div><h4>Explore</h4><ul>${navLinks.map(id => `<li><a href="#${id}">${esc(S[id].nav)}</a></li>`).join("")}</ul></div>
-      <div><h4>Connect</h4><ul><li><a href="mailto:${esc(K.email)}">${esc(K.email)}</a></li>${social.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a></li>`).join("")}</ul></div>
+      <div><h4>Connect</h4><ul>${K.email ? `<li><a href="mailto:${esc(K.email)}">${esc(K.email)}</a></li>` : `<li><a href="#contact">Contact form</a></li>`}${social.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a></li>`).join("")}</ul></div>
       </div><div class="fbar"><span>${esc(F.copyright.replace("{year}", new Date().getFullYear()))}</span><a class="pill btn" href="#top">Back to top ↑</a></div></div>`;
 
     document.querySelectorAll("img[data-src]").forEach(img => Store.image(img.dataset.src).then(s => { if (s) img.src = safeImg(s); }).catch(() => {}));
-    wire(C);
+    wire({ ...C, contact: K });
     document.querySelectorAll(".showcase").forEach(wireShowcase);
     fab(K);
     scrubLead();
@@ -196,11 +217,27 @@
       e.preventDefault();
       const data = Object.fromEntries(new FormData(form));
       const note = $("#fnote"), button = form.querySelector("button");
-      const mailto = () => { location.href = `mailto:${C.contact.email}?subject=${encodeURIComponent("Hello from " + data.name)}&body=${encodeURIComponent(data.message + "\n\n" + data.email)}`; };
-      if (!Store.live) { await Store.sendMessage(data).catch(() => {}); return mailto(); }
+      const mailto = () => {
+        if (!C.contact.email) {
+          note.textContent = "The contact service is unavailable. Please try again later.";
+          return;
+        }
+        location.href = `mailto:${C.contact.email}?subject=${encodeURIComponent("Hello from " + data.name)}&body=${encodeURIComponent(data.message + "\n\n" + data.email)}`;
+      };
+      if (!Store.live) {
+        if (!C.contact.email) {
+          note.textContent = "The contact form is not configured in demo mode.";
+          return;
+        }
+        await Store.sendMessage(data).catch(() => {});
+        return mailto();
+      }
       button.disabled = true; note.textContent = "Sending…";
       try { await Store.sendMessage(data); form.reset(); note.textContent = "Message sent. Thank you!"; }
-      catch (err) { note.textContent = "Could not send. Opening your email app…"; mailto(); }
+      catch (err) {
+        note.textContent = C.contact.email ? "Could not send. Opening your email app…" : "Could not send. Please try again later.";
+        if (C.contact.email) mailto();
+      }
       button.disabled = false;
     };
 

@@ -2,11 +2,11 @@
 window.DEFAULT_CONTENT = {
   "site": {
     "title": "Nibir Joarder · Portfolio",
-    "description": "Portfolio of Nibir Joarder",
+    "description": "Nibir Joarder — Computer Science & Engineering student at East West University.",
     "logo": "NIBIR"
   },
   "contact": {
-    "email": "nibir@example.com",
+    "email": "",
     "github": "",
     "linkedin": "",
     "facebook": "",
@@ -15,27 +15,27 @@ window.DEFAULT_CONTENT = {
     "resume": ""
   },
   "hero": {
-    "line1": "I build products,",
-    "line2": "explore systems & ship code.",
-    "sub": "CSE student at East West University, exploring cybersecurity, software engineering, and building real-world products.",
+    "line1": "Web development.",
+    "line2": "Cybersecurity.",
+    "sub": "I’m Nibir Joarder, a Computer Science & Engineering student at East West University.",
     "hi": "Hi, I’m Nibir",
-    "hiAlts": ["Yes, I can center a div. | both axes", "Yes, I can break it too. | ethically", "sudo make it ship. | root"],
+    "hiAlts": ["Welcome — explore my work.", "Thanks for visiting.", "Feel free to get in touch."],
     "photo": "",
     "labels": [
+      "Web development",
+      "Cybersecurity",
       "JavaScript",
       "C++",
-      "git push",
-      "Software Engineering",
       "Linux",
-      "01 / 05",
-      "Security",
-      "Problem Solving",
       "Firebase",
-      ".tsx",
-      "SQL"
+      "Networking",
+      "SQL",
+      "Git",
+      "Application security",
+      "Software engineering"
     ],
     "signature": "Nibir Joarder",
-    "signNote": "if we’re being formal",
+    "signNote": "",
     "dots": true,
     "photoSize": 100,
     "photoY": 0,
@@ -51,38 +51,38 @@ window.DEFAULT_CONTENT = {
   },
   "sections": {
     "process": {
-      "nav": "Process",
-      "heading": "That’s Nibir.",
+      "nav": "About",
+      "heading": "About me.",
       "show": true
     },
     "growth": {
-      "nav": "Growth",
-      "heading": "Always learning. Always building.",
+      "nav": "Background",
+      "heading": "Education & development.",
       "show": true
     },
     "skills": {
       "nav": "Skills",
-      "heading": "Things I work with.",
+      "heading": "Technical skills.",
       "show": true
     },
     "work": {
-      "nav": "Work",
-      "heading": "Websites I’ve built.",
+      "nav": "Projects",
+      "heading": "Selected projects.",
       "show": true
     },
     "lab": {
-      "nav": "Lab",
-      "heading": "Exploring beyond the interface.",
+      "nav": "Security",
+      "heading": "Current technical focus.",
       "show": true
     },
     "contact": {
       "nav": "Contact",
-      "heading": "Let’s build something interesting.",
+      "heading": "Get in touch.",
       "show": true
     }
   },
   "about": {
-    "lead": "I’m Nibir Joarder, a CSE student at East West University who likes understanding how software works, and how it breaks.",
+    "lead": "I study Computer Science & Engineering at East West University. I build web applications and am developing practical skills in cybersecurity.",
     "facts": [
       {
         "title": "Education",
@@ -90,7 +90,7 @@ window.DEFAULT_CONTENT = {
       },
       {
         "title": "Interests",
-        "text": "Cybersecurity, software engineering and useful technology products"
+        "text": "Web development, software engineering, and application security"
       },
       {
         "title": "Learning now",
@@ -98,7 +98,7 @@ window.DEFAULT_CONTENT = {
       },
       {
         "title": "Philosophy",
-        "text": "Build it, break it, understand why, then build it better."
+        "text": "Understand the problem, build a clear solution, then test and improve it."
       }
     ]
   },
@@ -214,7 +214,7 @@ window.DEFAULT_CONTENT = {
       "name": "UniGig",
       "category": "Marketplace · Students",
       "tags": "",
-      "desc": "A student-focused marketplace connecting university students with freelance opportunities and campus commerce.",
+      "desc": "A marketplace for university students to find freelance services and buy or sell on campus.",
       "url": "https://unigigbd.com",
       "github": "",
       "caseStudy": "",
@@ -226,7 +226,7 @@ window.DEFAULT_CONTENT = {
       "name": "Employee Management System",
       "category": "Web application",
       "tags": "",
-      "desc": "A web application for managing employee information. Full write-up coming soon.",
+      "desc": "An application for organizing employee records and related information.",
       "url": "",
       "github": "",
       "caseStudy": "",
@@ -236,104 +236,99 @@ window.DEFAULT_CONTENT = {
     }
   ],
   "appsHeading": "App development.",
-  "appsEmpty": "New experiments are on the way.",
+  "appsEmpty": "No app projects are currently listed.",
   "apps": [],
   "lab": [
     {
       "title": "Linux",
       "category": "Fundamentals",
-      "desc": "Getting comfortable with the command line, permissions and how the system fits together.",
-      "status": "Ongoing learning",
+      "desc": "Working with Linux commands, permissions, and system fundamentals.",
+      "status": "Learning",
       "published": true
     },
     {
       "title": "Networking",
       "category": "Fundamentals",
-      "desc": "How data moves: protocols, addressing and what travels over the wire.",
-      "status": "Ongoing learning",
+      "desc": "Studying network protocols, addressing, and how data moves between systems.",
+      "status": "Learning",
       "published": true
     },
     {
       "title": "Web security",
       "category": "Web",
-      "desc": "Understanding how common web weaknesses work and how to defend against them.",
-      "status": "Ongoing learning",
+      "desc": "Learning common web vulnerabilities and the practices used to prevent them.",
+      "status": "Learning",
       "published": true
     },
     {
-      "title": "Ethical hacking fundamentals",
+      "title": "Security fundamentals",
       "category": "Concepts",
-      "desc": "Learning the core ideas and the ethics before touching any tooling.",
-      "status": "Ongoing learning",
+      "desc": "Building a foundation in security concepts and responsible testing.",
+      "status": "Learning",
       "published": true
     },
     {
       "title": "CTF challenges",
       "category": "Practice",
-      "desc": "Practising with capture-the-flag problems. Writeups will be added as they are completed.",
-      "status": "Ongoing learning",
+      "desc": "Applying security concepts through capture-the-flag challenges.",
+      "status": "Learning",
       "published": true
     }
   ],
   "terminal": [
-    "$ whoami",
-    "nibir · CSE student, East West University",
-    "$ cat learning.txt",
-    "linux · networking · web security · ctf",
-    "$ ls projects/",
-    "unigig  employee-management-system",
-    "$ echo $motto",
-    "build it, break it, understand why"
+    "$ profile",
+    "Computer Science & Engineering",
+    "$ focus",
+    "Web development · cybersecurity",
+    "$ technologies",
+    "C++ · JavaScript · SQL · PHP",
+    "$ current-project",
+    "UniGig · student marketplace"
   ],
   "timeline": [
     {
-      "title": "East West University CSE",
-      "desc": "Studying Computer Science & Engineering.",
-      "status": "Now"
+      "title": "Computer Science & Engineering",
+      "desc": "East West University.",
+      "status": "Current"
     },
     {
       "title": "Programming",
-      "desc": "Learning C and C++, then problem solving.",
+      "desc": "Working with C and C++ and practising problem solving.",
       "status": "Learning"
     },
     {
       "title": "Web development",
-      "desc": "HTML, CSS, JavaScript, SQL and PHP.",
+      "desc": "Building projects with HTML, CSS, JavaScript, SQL, and PHP.",
       "status": "Learning"
     },
     {
       "title": "Software engineering",
-      "desc": "Git, GitHub and building complete projects.",
-      "status": "Learning"
+      "desc": "Using Git and GitHub to manage project work.",
+      "status": "Applying"
     },
     {
-      "title": "Cybersecurity exploration",
-      "desc": "Linux, networking, web security and CTFs.",
+      "title": "Cybersecurity",
+      "desc": "Studying Linux, networking, and web application security.",
       "status": "Learning"
     },
     {
       "title": "UniGig",
-      "desc": "Building a student marketplace for freelance work and campus commerce.",
-      "status": "Building"
-    },
-    {
-      "title": "What’s next",
-      "desc": "Deeper security practice, more shipped products.",
-      "status": "Next"
+      "desc": "Developing a marketplace for university freelance services and campus shopping.",
+      "status": "Project"
     }
   ],
   "footer": {
     "name": "Nibir Joarder",
-    "tagline": "CSE student building products and exploring how systems work.",
-    "sign": "thanks for scrolling!",
-    "copyright": "© {year} Nibir Joarder · Designed & coded with care",
+    "tagline": "Computer Science & Engineering student at East West University, focused on web development and cybersecurity.",
+    "sign": "Thank you for visiting.",
+    "copyright": "© {year} Nibir Joarder. All rights reserved.",
     "links": []
   },
   "now": {
     "show": true,
-    "label": "Now building",
+    "label": "Current project",
     "title": "UniGig",
-    "text": "a marketplace for students",
+    "text": "— a marketplace for university students",
     "url": "https://unigigbd.com"
   }
 };
