@@ -137,14 +137,27 @@
 
   /* floating label er position (original design) */
   const POS = [
-    ["left:6%;top:6%;--d:1.2s;--b:1px", 0], ["left:13%;top:38%;--d:1.3s;--o:.7", 0], ["left:20%;top:62%;--d:1.4s;--o:.45", 0],
-    ["left:3%;top:74%;--d:1.5s;--b:1.5px", 1], ["left:30%;top:86%;--d:1.6s;--b:1px;--o:.4", 1], ["right:7%;top:12%;--d:1.25s;--b:1px;--o:.4", 0],
-    ["right:19%;top:34%;--d:1.35s;--o:.7", 0], ["right:5%;top:50%;--d:1.45s;--b:1.5px", 1], ["right:21%;top:70%;--d:1.55s;--o:.45", 0],
-    ["right:10%;top:84%;--d:1.65s;--b:1px;--o:.4", 1], ["left:42%;top:2%;--d:1.7s;--b:2px;--o:.3", 1]
+    ["left:6%;top:6%;--d:.35s;--b:1px", 0], ["left:13%;top:38%;--d:.42s;--o:.7", 0], ["left:20%;top:62%;--d:.49s;--o:.45", 0],
+    ["left:3%;top:74%;--d:.56s;--b:1.5px", 1], ["left:30%;top:86%;--d:.63s;--b:1px;--o:.4", 1], ["right:7%;top:12%;--d:.7s;--b:1px;--o:.4", 0],
+    ["right:19%;top:34%;--d:.77s;--o:.7", 0], ["right:5%;top:50%;--d:.84s;--b:1.5px", 1], ["right:21%;top:70%;--d:.91s;--o:.45", 0],
+    ["right:10%;top:84%;--d:.98s;--b:1px;--o:.4", 1], ["left:42%;top:2%;--d:1.05s;--b:2px;--o:.3", 1]
   ];
 
   const ORDER = ["process", "work", "skills", "lab", "growth", "contact"];
   let renderController, revealObserver, mediaObserver, terminalObserver, terminalTimer, lastHeroJSON;
+
+  function setLabelOrigins() {
+    const figure = $("#figure").getBoundingClientRect();
+    const originX = figure.left + figure.width / 2;
+    const originY = figure.top + figure.height * .45;
+    document.querySelectorAll("#labels .lbl.f").forEach(label => {
+      label.style.animation = "none";
+      const rect = label.getBoundingClientRect();
+      label.style.setProperty("--launch-x", `${originX - rect.left - rect.width / 2}px`);
+      label.style.setProperty("--launch-y", `${originY - rect.top - rect.height / 2}px`);
+      label.style.animation = "";
+    });
+  }
 
   function render(C) {
     if (renderController) renderController.abort();
@@ -168,6 +181,7 @@
     $("#sub").textContent = H.sub;
     $("#sub").classList.add("rise"); $("#sub").style.setProperty("--d", ".85s");
     $("#labels").innerHTML = H.labels.slice(0, POS.length).map((t, i) => `<span class="lbl f${POS[i][1] ? " x" : ""}" style="${POS[i][0]}">${esc(t)}</span>`).join("");
+    setLabelOrigins();
     $("#sign").textContent = H.signature;
     $("#hi").hidden = !H.hi;
     $("#hi").innerHTML = `${esc(H.hi)}<i aria-hidden="true">👋</i>`;
