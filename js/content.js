@@ -19,6 +19,7 @@ window.DEFAULT_CONTENT = {
     "line2": "explore systems & ship code.",
     "sub": "CSE student at East West University, exploring cybersecurity, software engineering, and building real-world products.",
     "hi": "Hi, I’m Nibir",
+    "hiAlts": ["Yes, I can center a div. | both axes", "Yes, I can break it too. | ethically", "sudo make it ship. | root"],
     "photo": "",
     "labels": [
       "JavaScript",
@@ -34,6 +35,7 @@ window.DEFAULT_CONTENT = {
       "SQL"
     ],
     "signature": "Nibir Joarder",
+    "signNote": "if we’re being formal",
     "dots": true,
     "photoSize": 100,
     "photoY": 0,

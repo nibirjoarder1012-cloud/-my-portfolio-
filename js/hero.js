@@ -2,22 +2,14 @@
 (() => {
   const $ = s => document.querySelector(s);
   const W = 600, H = 800;
-  const MAX_STIPPLE_SIZE = 560;
   const rand = seed => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const clamp = v => Math.max(0, Math.min(1, v));
   const ease = v => v * v * (3 - 2 * v);
 
   /* grayscale canvas -> kalo dot (Floyd-Steinberg) */
   function stipple(src, out, white = 255) {
-    const scale = Math.min(1, MAX_STIPPLE_SIZE / Math.max(src.width, src.height));
-    const w = Math.round(src.width * scale), h = Math.round(src.height * scale);
-    let input = src;
-    if (scale < 1) {
-      input = document.createElement("canvas");
-      input.width = w; input.height = h;
-      input.getContext("2d").drawImage(src, 0, 0, w, h);
-    }
-    const d = input.getContext("2d").getImageData(0, 0, w, h).data;
+    const w = src.width, h = src.height;
+    const d = src.getContext("2d").getImageData(0, 0, w, h).data;
     const g = new Float32Array(w * h), hist = new Uint32Array(256), r = rand(11);
     let n = 0;
     for (let i = 0; i < w * h; i++) {
@@ -123,26 +115,63 @@
     x.fillText(tag.slice(0, 9), 0, 1); x.restore();
   }
 
-  /* ---------- scroll ---------- */
-  let ready = false, renderToken = 0;
-  const hero = () => $("#top");
-  function setLayerImage(base, src) {
-    let img = base.parentElement.querySelector(".custom-image");
-    if (!src) {
-      if (img) img.remove();
-      base.hidden = false;
-      return;
-    }
-    if (!img) {
-      img = new Image();
-      img.className = "custom-image";
-      img.alt = "";
-      base.after(img);
-    }
-    base.hidden = true;
-    if (img.getAttribute("src") !== src) img.src = src;
+
+  /* ---------- floating words: chobir pichon theke beriye ashe ---------- */
+  const GLYPHS = ["{ }", "</>", "0x7F", "~/", "sudo", "200 OK", "=>", "SELECT *", "p < 0.05", "24/32", "+12%", "avg()", "nmap -sV", "npm run ship", "auth()", "cohort", "retention", "git commit"];
+  let wTimer = 0, wList = [];
+  function words(list) {
+    const box = $("#labels"), still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+    clearInterval(wTimer); box.textContent = "";
+    wList = (list || []).filter(Boolean).concat(GLYPHS);
+    if (!wList.length) return;
+    let n = 0;
+    const spawn = () => {
+      if (document.hidden || box.style.visibility === "hidden" || box.children.length > 22) return;
+      const f = $("#figure").getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (!f.width) return;
+      const text = wList[n++ % wList.length], side = n % 2 ? 1 : -1;
+      const size = 12 + Math.random() * 11, far = Math.random();
+      const reach = Math.min(innerWidth * .46, 620) * (.55 + far * .5) + f.width * .25;
+      const ang = (Math.random() * 56 - 24) * Math.PI / 180;
+      const dx = Math.cos(ang) * reach * side, dy = Math.sin(ang) * reach * .55 - 30 - Math.random() * 60;
+      const ambient = Math.random() < .5;
+      const el = document.createElement("span");
+      el.className = "lbl"; el.textContent = text;
+      if (ambient) {
+        const left = side > 0, bw = b.width, bh = b.height;
+        const x = bw * (left ? .03 + Math.random() * .27 : .70 + Math.random() * .27), y = bh * (.3 + Math.random() * .64);
+        el.style.left = x + "px"; el.style.top = y + "px"; el.style.fontSize = (11 + Math.random() * 7) + "px";
+        box.appendChild(el);
+        const o = .4 + Math.random() * .4, mx = (Math.random() - .5) * 50, my = -10 - Math.random() * 40;
+        const a = el.animate([
+          { transform: "translate(-50%,-50%) scale(.8)", opacity: 0, filter: "blur(7px)" },
+          { transform: `translate(-50%,-50%) translate(${mx * .4}px,${my * .4}px) scale(1)`, opacity: o, filter: "blur(0px)", offset: .3 },
+          { transform: `translate(-50%,-50%) translate(${mx * .8}px,${my * .8}px) scale(1)`, opacity: o * .85, filter: "blur(.3px)", offset: .72 },
+          { transform: `translate(-50%,-50%) translate(${mx}px,${my}px) scale(1.04)`, opacity: 0, filter: "blur(6px)" }
+        ], { duration: 4200 + Math.random() * 3000, easing: "ease-in-out", fill: "forwards" });
+        a.onfinish = () => el.remove();
+        return;
+      }
+      el.style.left = (f.left - b.left + f.width / 2) + "px";
+      el.style.top = (f.top - b.top + f.height * .36) + "px";
+      el.style.fontSize = size + "px";
+      box.appendChild(el);
+      const o = .55 + Math.random() * .4, dur = 5200 + Math.random() * 3200, sc = .5 + far * .9;
+      const a = el.animate([
+        { transform: "translate(-50%,-50%) translate(0,0) scale(.4)", opacity: 0, filter: "blur(8px)" },
+        { transform: `translate(-50%,-50%) translate(${dx * .35}px,${dy * .35}px) scale(${sc})`, opacity: o, filter: "blur(0px)", offset: .3 },
+        { transform: `translate(-50%,-50%) translate(${dx * .75}px,${dy * .75}px) scale(${sc * 1.05})`, opacity: o * .8, filter: "blur(.4px)", offset: .7 },
+        { transform: `translate(-50%,-50%) translate(${dx}px,${dy}px) scale(${sc * 1.15})`, opacity: 0, filter: "blur(5px)" }
+      ], { duration: dur, easing: "cubic-bezier(.3,.6,.3,1)", fill: "forwards" });
+      a.onfinish = () => el.remove();
+    };
+    if (still) { for (let i = 0; i < 8; i++) spawn(); box.querySelectorAll(".lbl").forEach(e => e.getAnimations().forEach(a => { a.pause(); a.currentTime = a.effect.getTiming().duration * .55; })); return; }
+    setTimeout(() => { for (let i = 0; i < 6; i++) setTimeout(spawn, i * 260); wTimer = setInterval(spawn, 380); }, 1200);
   }
 
+  /* ---------- scroll ---------- */
+  let ready = false;
+  const hero = () => $("#top");
   function update() {
     const h = hero(), fig = $("#figure");
     const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -153,6 +182,7 @@
     $("#intro").style.transform = `translateY(${-60 * away}px)`;
     document.querySelectorAll(".fx").forEach(n => { n.style.opacity = 1 - away; n.style.visibility = away === 1 ? "hidden" : ""; });
     $("#labels").style.transform = `translateY(${-p * 160}px)`;
+    $("#labels").style.opacity = 1 - away; $("#labels").style.visibility = away === 1 ? "hidden" : "";
 
     /* figure ke screen er niche-majhe niye asha, jate upore jinish uthte pare */
     const move = ease(clamp(p / .35));
@@ -167,13 +197,28 @@
     $("#glassesL").style.transform = `translateY(${-305 * k * specs}px) rotate(${-3 * specs}deg)`;
   }
 
+  /* mouse hat er upore gele topi ektu uthe tilt hoy */
+  let tipOn = false;
+  function tip(e) {
+    const f = $("#figure"), bn = $("#beanie");
+    if (!f || !bn || e.pointerType === "touch") return;
+    const r = f.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    const on = x > .16 && x < .84 && y > .04 && y < .36 && getComputedStyle(f).visibility !== "hidden";
+    if (on === tipOn) return;
+    tipOn = on;
+    bn.style.transition = "transform .45s cubic-bezier(.3,1.6,.5,1)";
+    bn.style.transformOrigin = "20% 90%";
+    bn.style.transform = on ? "translateY(-7%) rotate(-9deg)" : "";
+  }
+  addEventListener("pointermove", tip, { passive: true });
+
   window.Hero = {
+    words,
     async render(hero) {
-      const token = ++renderToken;
       const out = $("#face");
       beanie($("#beanie"), hero.tag);
       stipple(placeholder(), out);
-      $("#ph-tag").hidden = false;
 
       /* position admin theke thik kora jay */
       const place = (el, y, size, base) => { el.style.top = (base.top + y / 8) + "%"; el.style.width = base.w * size / 100 + "%"; };
@@ -190,29 +235,28 @@
       }
       update();
 
-      const load = ref => Store.image(ref).catch(e => { console.warn("Hero image load failed:", e); return ""; });
-      const [beanieSrc, glassesSrc, photoSrc] = await Promise.all([
-        load(hero.beanieImg), load(hero.glassesImg), load(hero.photo)
-      ]);
-      if (token !== renderToken) return;
-      setLayerImage($("#beanie"), beanieSrc);
-      setLayerImage($("#glasses"), glassesSrc);
-      if (!photoSrc) return;
+      for (const [key, id] of [["beanieImg", "#beanie"], ["glassesImg", "#glasses"]]) {
+        const src = await Store.image(hero[key]).catch(() => "");
+        if (!src) continue;
+        const img = new Image();
+        img.alt = ""; img.src = src; img.id = id.slice(1);
+        $(id).replaceWith(img);
+      }
+      const src = await Store.image(hero.photo).catch(() => "");
+      if (!src) return;
       const img = new Image();
-      if (!photoSrc.startsWith("data:")) img.crossOrigin = "anonymous";
+      if (!src.startsWith("data:")) img.crossOrigin = "anonymous";
       img.onload = () => {
-        if (token !== renderToken) return;
         const c = canvas(), x = c.getContext("2d");
         const s = Math.min(W / img.width, H / img.height) * hero.photoSize / 100;
         x.drawImage(img, (W - img.width * s) / 2, H - img.height * s + hero.photoY, img.width * s, img.height * s);
         try {
           if (hero.dots) stipple(c, out, 232);
-          else { out.width = W; out.height = H; out.getContext("2d").drawImage(c, 0, 0); }
+          else { out.getContext("2d").clearRect(0, 0, W, H); out.getContext("2d").drawImage(c, 0, 0); }
           $("#ph-tag").hidden = true;
         } catch (e) { console.warn("Photo effect failed (upload the photo from admin):", e); }
       };
-      img.onerror = () => console.warn("Hero photo could not be loaded.");
-      img.src = photoSrc;
+      img.src = src;
     }
   };
 })();

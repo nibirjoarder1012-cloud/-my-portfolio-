@@ -151,11 +151,11 @@
     $("#h1").innerHTML = `<span class="rise" style="--d:.15s">${esc(H.line1)}</span><span class="l2 rise" style="--d:.4s">${esc(H.line2)}</span>`;
     $("#sub").textContent = H.sub;
     $("#sub").classList.add("rise"); $("#sub").style.setProperty("--d", ".7s");
-    $("#labels").innerHTML = H.labels.slice(0, POS.length).map((t, i) => `<span class="lbl f${POS[i][1] ? " x" : ""}" style="${POS[i][0]}">${esc(t)}</span>`).join("");
-    $("#sign").textContent = H.signature;
+    $("#sign").innerHTML = `<b>${esc(H.signature)}${H.signNote ? "," : ""}</b>` + (H.signNote ? `<span class="note">${esc(H.signNote)}</span><svg class="arrow" viewBox="0 0 130 50" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 8C20 40 70 46 118 28"/><path d="M104 20l15 8-12 12"/></svg>` : "");
     $("#hi").hidden = !H.hi;
     $("#hi").innerHTML = `${esc(H.hi)}<i aria-hidden="true">👋</i>`;
     Hero.render(H);
+    Hero.words(H.labels);
     const N = C.now, nb = $("#now");
     nb.hidden = !(N.show && N.title);
     nb.innerHTML = `<span class="dot" aria-hidden="true"></span><span class="nowtext"><small>${esc(N.label)}</small><b>${esc(N.title)}</b> ${esc(N.text)}</span><span class="go" aria-hidden="true">↗</span>`;
