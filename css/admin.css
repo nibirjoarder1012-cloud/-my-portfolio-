@@ -1,0 +1,60 @@
+:root{--ink:#111;--blue:#3155ff;--grey:#777;--soft:#dadada}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f7f7f5;color:var(--ink);font:500 15px "Inter Tight",system-ui,sans-serif}
+.btn{display:inline-block;cursor:pointer;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:8px 16px;font:700 14px "Inter Tight",system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 0 var(--ink)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.sm{padding:4px 11px;font-size:13px;box-shadow:0 2px 0 var(--ink)}
+.btn.red{color:#c62828}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,input:focus,textarea:focus{outline:3px solid var(--blue);outline-offset:2px}
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 20px;background:#fff;border-bottom:2.5px solid var(--ink)}
+.bar strong{font-size:19px;margin-right:auto}
+#status{color:var(--grey);font-size:14px}
+#status.err,.err{color:#c62828}
+.demo{margin:0;padding:10px 20px;background:#eef1ff;border-bottom:2px solid var(--blue)}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px;max-width:1100px;margin:0 auto;padding:24px 20px 60px}
+.tabs{display:flex;flex-direction:column;gap:6px;align-self:start;position:sticky;top:84px}
+.tabs button{text-align:left;cursor:pointer;border:0;border-radius:999px;background:none;padding:10px 16px;font:600 15px "Inter Tight",system-ui,sans-serif}
+.tabs button.on{background:var(--ink);color:#fff}
+h2{margin:0 0 18px;font-size:30px;letter-spacing:-.03em}
+.box,.item{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:18px;margin-bottom:16px;box-shadow:0 4px 0 var(--ink)}
+.item .item{box-shadow:none;border-color:var(--soft);margin-bottom:10px}
+label{display:block;margin-bottom:12px;font-weight:600}
+label small{font-weight:500;color:var(--grey)}
+input:not([type=checkbox]):not([type=file]):not([type=range]),textarea{display:block;width:100%;margin-top:5px;padding:10px 13px;border:2px solid var(--soft);border-radius:12px;font:500 15px "Inter Tight",system-ui,sans-serif;background:#fff}
+textarea{resize:vertical}
+label.check{display:flex;gap:8px;align-items:center}
+.head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.head b{margin-right:auto;overflow-wrap:anywhere}
+.sub{margin:6px 0 14px}
+.sub>h3{font-size:16px;margin:0 0 8px}
+.img{margin-bottom:14px}
+.img img{display:block;max-width:220px;max-height:160px;margin:8px 0;border:2px solid var(--soft);border-radius:12px}
+.msg p{white-space:pre-wrap;overflow-wrap:anywhere}
+.msg small{color:var(--grey)}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login form{width:min(380px,100%)}
+.login h1{margin-top:0}
+.boot{text-align:center;padding:60px 20px}
+@media (max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}.tabs{position:static;flex-direction:row;overflow-x:auto}.tabs button{white-space:nowrap}}
+
+.head img{width:64px;height:48px;object-fit:cover;border-radius:8px;border:2px solid var(--soft);flex:none}
+.pinfo{display:flex;flex-direction:column;gap:4px;margin-right:auto;min-width:0}
+.pinfo small{color:var(--grey);overflow-wrap:anywhere}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.bd{font:500 11px "JetBrains Mono",monospace;border:1.5px solid var(--ink);border-radius:999px;padding:2px 9px}
+.bd.live{border-color:#18a957;color:#18a957}
+.bd.draft{border-color:#c77d00;color:#c77d00}
+.none{color:var(--grey)}
+.sub>.btn.blue{padding:10px 20px;font-size:15px}
+.lead{margin:0 0 14px;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.stat{cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:6px;background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);padding:16px;font:500 14px "Inter Tight",system-ui,sans-serif;color:var(--ink)}
+.stat b{font-size:34px;line-height:1}
+.stat em{font-style:normal;color:var(--blue);font-weight:700}
+.stat:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+.tabs button{color:var(--ink)}
+.tabs button.on{color:#fff}

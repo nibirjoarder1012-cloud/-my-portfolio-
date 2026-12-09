@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nibir Joarder · Portfolio</title>
+<meta name="description" content="Portfolio of Nibir Joarder">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Caveat:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="pill logo" href="#top" id="logo">
+    <svg width="34" height="24" viewBox="0 0 34 24" aria-hidden="true"><path d="M3 20C3 8 9 2 17 2s14 6 14 18z" fill="#2b2b2b"/><rect x="1" y="14" width="32" height="8" rx="3.5" fill="#111"/><path d="M9 4v10M14 2v12M19 2v12M24 4v10" stroke="#444" stroke-width="1.2"/></svg>
+    <span id="logoText"></span>
+  </a>
+  <nav class="pill nav" aria-label="Main" id="nav"></nav>
+  <div class="pill mail"><span id="email"></span><button class="copy" id="copy" type="button">Copy<span class="long"> email</span></button></div>
+</header>
+
+<main class="hero" id="top">
+  <div class="pin">
+    <div id="labels" aria-hidden="true"></div>
+    <div class="intro" id="intro">
+      <h1 id="h1"></h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <div class="figure" id="figure">
+      <div class="reveal">
+        <canvas id="face" width="600" height="800" role="img" aria-label="Portrait"></canvas>
+        <div class="layer glasses" id="glassesL"><div class="drop" style="--d:1.5s">
+          <svg id="glasses" viewBox="0 0 300 112" aria-hidden="true">
+            <defs><linearGradient id="lens" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d7df0" stop-opacity=".75"/><stop offset="1" stop-color="#dcebff" stop-opacity=".25"/></linearGradient></defs>
+            <path d="M2 24l26-4v18L2 36zM298 24l-26-4v18l26-2z" fill="#161616"/>
+            <path d="M26 16C60 4 112 8 132 22C138 44 124 92 96 100C66 108 40 96 34 66C30 46 26 32 26 16zM274 16C240 4 188 8 168 22C162 44 176 92 204 100C234 108 260 96 266 66C270 46 274 32 274 16z" fill="url(#lens)" stroke="#161616" stroke-width="10" stroke-linejoin="round"/>
+            <path d="M130 30Q150 16 170 30" fill="none" stroke="#161616" stroke-width="10"/>
+            <path d="M52 34l28-12M194 34l28-12" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+          </svg>
+        </div></div>
+        <div class="layer beanie" id="beanieL"><div class="drop" style="--d:2s"><canvas id="beanie" aria-hidden="true"></canvas></div></div>
+        <span class="ph fx" id="ph-tag">your photo goes here</span>
+      </div>
+      <div class="fx"><div class="pill hi pop" id="hi"></div></div>
+      <div class="fx"><p class="sign" id="sign"></p></div>
+    </div>
+  </div>
+</main>
+<a class="now" id="now" target="_blank" rel="noopener" hidden></a>
+<div id="app"></div>
+<footer class="foot" id="footer"></footer>
+<div class="dock" id="dock"></div>
+<button class="totop" id="totop" type="button" aria-label="Back to top">↑</button>
+<div class="fab" id="fab">
+  <ul id="fabList"></ul>
+  <button class="fabbtn" id="fabBtn" type="button" aria-expanded="false" aria-controls="fabList" aria-label="Social links">
+    <svg class="o" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.500 10.500h.01" stroke-linecap="round" stroke-width="2.6"/></svg>
+    <svg class="c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+</div>
+<noscript><p style="text-align:center">Please enable JavaScript to view this portfolio.</p></noscript>
+
+<script src="js/firebase-config.js"></script>
+<script src="js/content.js"></script>
+<script src="js/store.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/site.js"></script>
+<script src="js/mobile.js"></script>
+</body>
+</html>

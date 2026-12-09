@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin · Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<div id="login" class="login" hidden>
+  <form id="loginForm" class="box">
+    <h1>Admin login</h1>
+    <label>Email<input type="email" name="email" autocomplete="username" required></label>
+    <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="btn blue">Log in</button>
+    <p id="loginMsg" class="err" role="alert"></p>
+  </form>
+</div>
+
+<div id="dash" hidden>
+  <header class="bar">
+    <strong>Portfolio Admin</strong>
+    <span id="status" role="status"></span>
+    <a class="btn" href="index.html" target="_blank">View site</a>
+    <button class="btn" id="logout" type="button" hidden>Log out</button>
+    <button class="btn blue" id="save" type="button">Save &amp; publish</button>
+  </header>
+  <p id="demo" class="demo" hidden><b>Demo mode:</b> Firebase set kora nai, tai change gulo sudhu ei browser e save hobe. Sobar jonno live korte README.txt dekhun.</p>
+  <div class="layout">
+    <nav id="tabs" class="tabs"></nav>
+    <main id="panel"></main>
+  </div>
+</div>
+<p id="boot" class="boot">Loading…</p>
+
+<script src="js/firebase-config.js"></script>
+<script src="js/content.js"></script>
+<script src="js/store.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
