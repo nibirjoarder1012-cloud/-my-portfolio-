@@ -144,18 +144,29 @@
   ];
 
   const ORDER = ["process", "work", "skills", "lab", "growth", "contact"];
-  let renderController, revealObserver, mediaObserver, terminalObserver, terminalTimer, lastHeroJSON;
+  let renderController, revealObserver, mediaObserver, terminalObserver, terminalTimer, lastHeroJSON, heroJob = 0;
 
   function setLabelOrigins() {
     const figure = $("#figure").getBoundingClientRect();
     const originX = figure.left + figure.width / 2;
     const originY = figure.top + figure.height * .45;
-    document.querySelectorAll("#labels .lbl.f").forEach(label => {
-      label.style.animation = "none";
-      const rect = label.getBoundingClientRect();
+    const labels = [...document.querySelectorAll("#labels .lbl.f")];
+    labels.forEach(label => { label.style.animation = "none"; });
+    const rects = labels.map(label => label.getBoundingClientRect());
+    labels.forEach((label, i) => {
+      const rect = rects[i];
       label.style.setProperty("--launch-x", `${originX - rect.left - rect.width / 2}px`);
       label.style.setProperty("--launch-y", `${originY - rect.top - rect.height / 2}px`);
       label.style.animation = "";
+    });
+  }
+
+  function scheduleHero(hero) {
+    const job = ++heroJob;
+    requestAnimationFrame(() => {
+      const draw = () => { if (job === heroJob) Hero.render(hero); };
+      if ("requestIdleCallback" in window) requestIdleCallback(draw, { timeout: 500 });
+      else setTimeout(draw, 0);
     });
   }
 
@@ -186,10 +197,8 @@
     $("#hi").hidden = !H.hi;
     $("#hi").innerHTML = `${esc(H.hi)}<i aria-hidden="true">👋</i>`;
     const heroJSON = JSON.stringify(H);
-    if (heroJSON !== lastHeroJSON) {
-      lastHeroJSON = heroJSON;
-      Hero.render(H);
-    }
+    const needsHeroRender = heroJSON !== lastHeroJSON;
+    if (needsHeroRender) lastHeroJSON = heroJSON;
     const N = C.now, nb = $("#now");
     nb.hidden = !(N.show && N.title);
     nb.innerHTML = `<span class="dot" aria-hidden="true"></span><span class="nowtext"><small>${esc(N.label)}</small><b>${esc(N.title)}</b> ${esc(N.text)}</span><span class="go" aria-hidden="true">↗</span>`;
@@ -230,6 +239,7 @@
     fab(K);
     scrubLead();
     typeTerminal();
+    if (needsHeroRender) scheduleHero(H);
   }
   const safeImg = s => s.startsWith("data:image/") ? s : safeUrl(s);
 
