@@ -2,14 +2,22 @@
 (() => {
   const $ = s => document.querySelector(s);
   const W = 600, H = 800;
+  const MAX_STIPPLE_SIZE = 560;
   const rand = seed => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const clamp = v => Math.max(0, Math.min(1, v));
   const ease = v => v * v * (3 - 2 * v);
 
   /* grayscale canvas -> kalo dot (Floyd-Steinberg) */
   function stipple(src, out, white = 255) {
-    const w = src.width, h = src.height;
-    const d = src.getContext("2d").getImageData(0, 0, w, h).data;
+    const scale = Math.min(1, MAX_STIPPLE_SIZE / Math.max(src.width, src.height));
+    const w = Math.round(src.width * scale), h = Math.round(src.height * scale);
+    let input = src;
+    if (scale < 1) {
+      input = document.createElement("canvas");
+      input.width = w; input.height = h;
+      input.getContext("2d").drawImage(src, 0, 0, w, h);
+    }
+    const d = input.getContext("2d").getImageData(0, 0, w, h).data;
     const g = new Float32Array(w * h), hist = new Uint32Array(256), r = rand(11);
     let n = 0;
     for (let i = 0; i < w * h; i++) {
@@ -180,7 +188,7 @@
         x.drawImage(img, (W - img.width * s) / 2, H - img.height * s + hero.photoY, img.width * s, img.height * s);
         try {
           if (hero.dots) stipple(c, out, 232);
-          else { out.getContext("2d").clearRect(0, 0, W, H); out.getContext("2d").drawImage(c, 0, 0); }
+          else { out.width = W; out.height = H; out.getContext("2d").drawImage(c, 0, 0); }
           $("#ph-tag").hidden = true;
         } catch (e) { console.warn("Photo effect failed (upload the photo from admin):", e); }
       };
